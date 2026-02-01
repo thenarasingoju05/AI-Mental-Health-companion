@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Mental Health Chat Companion</title>
+
+  <!-- Font similar to your reference (Serif + Sans) -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* --------------------------------------------------
+   Pastel Mental Health Companion — Global Theme
+-------------------------------------------------- */
+:root {
+  --bg-main: #f7ede2;
+  --card-bg: #fff6ee;
+  --accent: #ff9470;
+  --accent-dark: #e67a55;
+
+  --soft-pink: #ffd9cc;
+  --soft-yellow: #fff1c9;
+  --soft-green: #d9f7d2;
+
+  --text-main: #3a2e2c;
+  --text-muted: #8f7b71;
+
+  --input-bg: #fef6ef;
+  --border-soft: #e8d7c9;
+  --shadow-soft: 0 14px 28px rgba(137, 108, 85, 0.18);
+}
+
+/* --------------------------------------------------
+   Base Reset
+-------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-main);
+  font-family: "Poppins", sans-serif;
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+
+.page-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* --------------------------------------------------
+   Header
+-------------------------------------------------- */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.left-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hamburger {
+  width: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.hamburger span {
+  height: 2px;
+  width: 100%;
+  background: var(--text-main);
+  border-radius: 10px;
+}
+
+.brand {
+  font-family: "Playfair Display", serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.auth-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn {
+  padding: 0.55rem 1.4rem;
+  border-radius: 50px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: 0.2s ease;
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--border-soft);
+  color: var(--text-main);
+}
+
+.btn-outline:hover {
+  background: #ffffff80;
+}
+
+.btn-solid {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-soft);
+}
+.btn-solid:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+/* --------------------------------------------------
+   Main Layout
+-------------------------------------------------- */
+main {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+/* Left Hero */
+.hero-text {
+  padding: 2rem 1.75rem;
+  background: var(--card-bg);
+  border-radius: 32px;
+  box-shadow: var(--shadow-soft);
+  position: relative;
+}
+
+.hero-pill {
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  background: #fff1e2;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--accent-dark);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.hero-pill-dot {
+  width: 7px;
+  height: 7px;
+  background: #80c98f;
+  border-radius: 999px;
+}
+
+.hero-eyebrow {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.hero-title {
+  font-family: "Playfair Display", serif;
+  font-size: 2.3rem;
+  line-height: 1.3;
+  margin-bottom: 1rem;
+}
+
+.hero-sub {
+  color: var(--text-muted);
+  max-width: 420px;
+  margin-bottom: 1.5rem;
+}
+
+.hero-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.hero-badge {
+  padding: 0.35rem 1.1rem;
+  font-size: 0.72rem;
+  background: var(--soft-yellow);
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.helper-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------
+   Right Hero Illustration
+-------------------------------------------------- */
+.hero-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.visual-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card-bg);
+  padding: 1.8rem 1.5rem 1.4rem;
+  border-radius: 30px;
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+}
+
+.visual-top-label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.visual-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1.2rem;
+}
+
+.scene {
+  position: relative;
+  height: 185px;
+  margin-bottom: 1.3rem;
+}
+
+.scene-bg-shape {
+  width: 85%;
+  height: 100%;
+  background: var(--input-bg);
+  border-radius: 28px;
+  margin: 0 auto;
+}
+
+.scene-clipboard {
+  position: absolute;
+  left: 10%;
+  bottom: 25px;
+  width: 120px;
+  height: 125px;
+  background: white;
+  padding: 0.7rem;
+  border-radius: 20px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.scene-line {
+  height: 6px;
+  background: #f0ddd2;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.scene-line.accent {
+  background: #ffd1b2;
+  width: 75%;
+}
+
+.scene-person {
+  position: absolute;
+  bottom: 0;
+  right: 12%;
+  height: 130px;
+  width: 80px;
+}
+
+.scene-person-body {
+  width: 56px;
+  height: 70px;
+  background: #3889a7;
+  border-radius: 25px;
+  position: absolute;
+  bottom: 25px;
+  left: 12px;
+}
+
+.scene-person-head {
+  width: 32px;
+  height: 32px;
+  background: #efc3a3;
+  border-radius: 999px;
+  position: absolute;
+  top: -25px;
+  left: 23px;
+}
+
+.scene-person-leg {
+  width: 18px;
+  height: 30px;
+  background: #3c434b;
+  border-radius: 999px;
+  position: absolute;
+  bottom: 0;
+}
+
+.scene-person-leg.left {
+  left: 10px;
+}
+.scene-person-leg.right {
+  right: 10px;
+}
+
+.visual-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.visual-footer-text {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  max-width: 65%;
+}
+
+.btn-sm {
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem;
+}
+
+/* --------------------------------------------------
+   Footer
+-------------------------------------------------- */
+footer {
+  margin-top: 3rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.footer-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  position: relative;
+  padding-bottom: 2px;
+}
+
+.footer-links a::after {
+  content: "";
+  width: 0;
+  height: 2px;
+  left: 0;
+  bottom: 0;
+  background: var(--accent);
+  position: absolute;
+  transition: width 0.25s ease;
+}
+
+.footer-links a:hover::after {
+  width: 100%;
+}
+
+/* --------------------------------------------------
+   Responsive
+-------------------------------------------------- */
+@media (max-width: 880px) {
+  main {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .hero-text {
+    order: 1;
+  }
+  .hero-visual {
+    order: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .hero-text,
+  .visual-card {
+    border-radius: 25px;
+  }
+  .hero-title {
+    font-size: 1.9rem;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- HEADER -->
+    <header>
+      <div class="left-header">
+        <div class="hamburger" aria-label="Open navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="brand">AI Mental Health Chat Companion</div>
+      </div>
+      <div class="auth-actions">
+        <a href="login.html" class="btn btn-outline">Login</a>
+    
+      </div>
+    </header>
+
+    <!-- MAIN HERO -->
+    <main>
+      <!-- LEFT SIDE: text -->
+      <section class="hero-text">
+        <div class="hero-pill">
+          <span class="hero-pill-dot"></span>
+          Gentle support, 24/7
+        </div>
+
+        <div class="hero-eyebrow">Welcome</div>
+        <h1 class="hero-title">Take care of your mind, one conversation at a time.</h1>
+        <p class="hero-sub">
+          A calm, friendly AI companion that listens without judgement and helps you track mood, practice exercises, and feel more balanced every day.
+        </p>
+
+        <div class="hero-badge-row">
+          <span class="hero-badge">Guided breathing &amp; grounding</span>
+          <span class="hero-badge">Daily mood check ins</span>
+          <span class="hero-badge">Private &amp; secure space</span>
+        </div>
+
+        <div class="hero-cta-row">
+          <a href="chatbot.html" class="btn btn-solid">Start Now</a>
+          <span class="helper-text">No cost to begin. Create your space in under a minute.</span>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDE: illustration-style card -->
+      <section class="hero-visual" aria-hidden="true">
+        <div class="visual-card">
+          <h2 class="visual-top-label">Mental Quiz</h2>
+          <p class="visual-desc">
+            Answer a few gentle questions so your companion can better understand how to support you today.
+          </p>
+
+          <div class="scene">
+            <div class="scene-bg-shape"></div>
+
+            <div class="scene-clipboard">
+              <div class="scene-line accent"></div>
+              <div class="scene-line"></div>
+              <div class="scene-line"></div>
+              <div class="scene-line"></div>
+              <div class="scene-line"></div>
+            </div>
+
+            <div class="scene-person">
+              <div class="scene-person-body"></div>
+              <div class="scene-person-head"></div>
+              <div class="scene-person-leg left"></div>
+              <div class="scene-person-leg right"></div>
+            </div>
+          </div>
+
+          <div class="visual-footer">
+            <p class="visual-footer-text">
+              This quick check in helps personalize exercises, reminders, and messages for you.
+            </p>
+            <a href="quiz.html" class="btn btn-solid btn-sm">
+              Get Started →
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-links">
+        <a href="Exercises.html">Exercises</a>
+        <a href="Lessons.html">Lessons</a>
+        <a href="Dashboard.html">Dashboard</a>
+        <a href="More.html">More</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
+ 

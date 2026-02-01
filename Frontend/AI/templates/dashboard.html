@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CBT Dashboard — Premium</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- INTERNAL PASTEL THEME CSS -->
+  <style>
+    :root {
+      --bg: #FFF7EB;
+      --card: #FFE9F3;
+      --soft-card: #FFF3FA;
+      --text: #4A3F3F;
+      --muted: #7d6f6fbd;
+      --btn-solid: #FFB9C9;
+      --btn-solid-hover: #FFC9D8;
+      --btn-outline: #C9DFFF;
+      --btn-outline-hover: #E3EEFF;
+      --ghost: #FFF7EB;
+      --ghost-hover: #FDEBCD;
+      --shadow: 0 4px 14px rgba(255, 186, 206, 0.35);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page-wrapper {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .app-header {
+      background: white;
+      box-shadow: var(--shadow);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+    }
+
+    .app-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .app-brand {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hamburger {
+      width: 28px;
+      cursor: pointer;
+    }
+    .hamburger span {
+      display: block;
+      height: 4px;
+      margin: 4px 0;
+      border-radius: 8px;
+      background: #FFB9C9;
+    }
+
+    /* BUTTONS */
+    .btn {
+      padding: 10px 18px;
+      font-size: 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: none;
+      transition: .2s ease;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-sm { padding: 7px 14px; font-size: 14px; }
+    .btn-full { width: 100%; }
+
+    .btn-solid {
+      background: var(--btn-solid);
+      color: #4A3F3F;
+    }
+    .btn-solid:hover { background: var(--btn-solid-hover); }
+
+    .btn-outline {
+      background: white;
+      border: 2px solid var(--btn-outline);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      background: var(--btn-outline-hover);
+    }
+
+    .btn-ghost {
+      background: var(--ghost);
+      border: 1px solid #f0d7ab70;
+    }
+    .btn-ghost:hover { background: var(--ghost-hover); }
+
+    /* LAYOUT */
+    .main-section {
+      padding: 28px;
+      flex: 1;
+    }
+
+    .grid-cards {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card, .card-soft {
+      background: var(--card);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-soft {
+      background: var(--soft-card);
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .card-soft:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(255,170,200,0.4);
+    }
+
+    .heading-lg { font-size: 28px; font-weight: 600; }
+    .heading-md { font-size: 20px; font-weight: 600; }
+    .heading-eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .body-sm { font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+    .hidden { display: none; }
+
+    img {
+      width: 70px;
+      height: 70px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      background: white;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      margin-top: 20px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 8px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .footer-links a:hover {
+      color: #e58fab;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #FFB9C9;
+      color: #4A3F3F;
+      padding: 12px 20px;
+      border-radius: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .4s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      .grid-cards {
+        grid-template-columns: 1fr !important;
+      }
+      aside {
+        margin-bottom: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="app-header-left">
+        <div class="hamburger" aria-label="Open navigation">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="app-brand">AI Mental Health Chat Companion</div>
+      </div>
+      <div>
+        <a href="login.html" class="btn btn-outline">Login</a>
+        <a href="signup.html" class="btn btn-solid">Sign Up</a>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-section">
+      <section class="grid-cards" style="grid-template-columns: 280px minmax(0, 1fr); align-items:flex-start;">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="card">
+          <h3 class="heading-md mb-2">Modules</h3>
+
+          <button class="btn-ghost btn-full" onclick="navigateHome()">Dashboard</button>
+
+          <button class="btn-ghost btn-full mt-1" onclick="openModule('cognitive')">
+            Cognitive Distortions
+            <div class="body-sm text-muted">Triggers & challenges</div>
+          </button>
+
+          <button class="btn-ghost btn-full mt-1" onclick="openModule('belief')">
+            Belief System
+            <div class="body-sm text-muted">Core beliefs</div>
+          </button>
+
+          <button class="btn-ghost btn-full mt-1" onclick="openModule('problems')">
+            Problems & Goals
+            <div class="body-sm text-muted">Records & goals</div>
+          </button>
+
+          <button class="btn-ghost btn-full mt-1" onclick="openModule('strategies')">
+            Strategies
+            <div class="body-sm text-muted">Techniques & practice</div>
+          </button>
+
+          <button class="btn-ghost btn-full mt-1" onclick="openModule('setbacks')">
+            Setbacks
+            <div class="body-sm text-muted">Recovery & compassion</div>
+          </button>
+
+          <h4 class="heading-md mt-3 mb-1">Quick actions</h4>
+          <button class="btn btn-solid btn-sm btn-full mt-1" onclick="saveNotes()">Save Notes</button>
+          <button class="btn btn-outline btn-sm btn-full mt-1" onclick="clearData()">Clear Saved</button>
+        </aside>
+
+        <!-- RIGHT: MAIN DASHBOARD -->
+        <section class="card">
+
+          <!-- HOME -->
+          <div id="home">
+            <div class="heading-eyebrow">Dashboard</div>
+            <h1 class="heading-lg mt-1">Welcome</h1>
+            <p class="body-sm text-muted mt-1">
+              Select a module below — each has calming pastel visuals for comfort.
+            </p>
+
+            <div class="grid-cards mt-2">
+              <div class="card-soft" onclick="openModule('cognitive')">
+                <img src="https://img.icons8.com/emoji/256/brain-emoji.png" alt="">
+                <h3 class="heading-md mt-1">Cognitive Distortions</h3>
+                <p class="body-sm text-muted">Identify thoughts, triggers, and challenge patterns.</p>
+              </div>
+
+              <div class="card-soft" onclick="openModule('belief')">
+                <img src="images/belief.webp" alt="">
+                <h3 class="heading-md mt-1">Belief System</h3>
+                <p class="body-sm text-muted">Explore core beliefs & interpretation styles.</p>
+              </div>
+
+              <div class="card-soft" onclick="openModule('problems')">
+                <img src="images/problem.png" alt="">
+                <h3 class="heading-md mt-1">Problems & Goals</h3>
+                <p class="body-sm text-muted">Track logs, records, and set goals.</p>
+              </div>
+
+              <div class="card-soft" onclick="openModule('strategies')">
+                <img src="images/behaviour.png" alt="">
+                <h3 class="heading-md mt-1">Strategies</h3>
+                <p class="body-sm text-muted">Imagery, exposure and relaxation.</p>
+              </div>
+
+              <div class="card-soft" onclick="openModule('setbacks')">
+                <img src="images/setback.png" alt="">
+                <h3 class="heading-md mt-1">Setbacks</h3>
+                <p class="body-sm text-muted">Resilience, recovery & self-compassion.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODULE PAGE -->
+          <div id="modulePage" class="hidden">
+            <button class="btn btn-outline btn-sm mb-2" onclick="navigateHome()">← Back</button>
+            <h1 id="moduleTitle" class="heading-lg">Module</h1>
+            <p id="moduleDesc" class="body-sm text-muted mt-1"></p>
+
+            <div class="grid-cards mt-2" id="featureGrid"></div>
+          </div>
+
+        </section>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-links">
+        <a href="exercises.html">Exercises</a>
+        <a href="lessons.html">Lessons</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="more.html">More</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- SCRIPTS -->
+  <script>
+    /* Toast */
+    function showToast(msg, ms = 1800) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), ms);
+    }
+
+    /* Navigation */
+    function navigateHome() {
+      document.getElementById("home").style.display = "block";
+      document.getElementById("modulePage").classList.add("hidden");
+    }
+
+    /* Module Data */
+    const modules = {
+      cognitive: {
+        title: "Cognitive Distortions",
+        desc: "Work with triggers, automatic thoughts, and challenge techniques.",
+        features: [
+          "Identify Trigger",
+          "Automatic Thoughts",
+          "Challenge Thoughts",
+          "Worried About",
+          "Mixed-Up Thoughts"
+        ],
+        img: "https://img.icons8.com/emoji/256/brain-emoji.png"
+      },
+
+      belief: {
+        title: "Belief System",
+        desc: "Identify how beliefs shape perception and emotional response.",
+        features: [
+          "Identify Thoughts",
+          "Cognitive Model",
+          "Unhelpful Beliefs Record",
+          "Exploring Core Beliefs"
+        ],
+        img: "https://img.icons8.com/fluency/256/light-on.png"
+      },
+
+      problems: {
+        title: "Problems, Solutions & Goals",
+        desc: "Track problems, logs, food records, and define goals.",
+        features: [
+          "How You Feel",
+          "Mood Record",
+          "Activity Record",
+          "Goal Setting"
+        ],
+        img: "https://img.icons8.com/fluency/256/task.png"
+      },
+
+      strategies: {
+        title: "Strategies",
+        desc: "Practice imagery, exposure, relaxation & problem solving.",
+        features: [
+          "Guided Imagery",
+          "Face Your Fears",
+          "Worry Exploration",
+          "Challenging Rules",
+          "Visualization",
+          "What-If Exercise"
+        ],
+        img: "images/behaviour.png"
+      },
+
+      setbacks: {
+        title: "Dealing With Setbacks",
+        desc: "Manage emotions, build resilience and self-compassion.",
+        features: [
+          "Self-Management",
+          "Self-Compassion",
+          "Positive Self-Talk",
+          "Recovery Plan"
+        ],
+        img: "images/setback.png"
+      }
+    };
+
+    /* Open Module */
+    function openModule(key) {
+      const m = modules[key];
+      if (!m) return;
+
+      document.getElementById("home").style.display = "none";
+      document.getElementById("modulePage").classList.remove("hidden");
+
+      document.getElementById("moduleTitle").textContent = m.title;
+      document.getElementById("moduleDesc").textContent = m.desc;
+
+      let html = "";
+      m.features.forEach(f => {
+        html += `
+          <div class="card-soft">
+            <img src="${m.img}" alt="">
+            <h3 class="heading-md mt-1">${f}</h3>
+            <p class="body-sm text-muted">Interactive worksheet for: ${f}</p>
+          </div>`;
+      });
+
+      document.getElementById("featureGrid").innerHTML = html;
+
+      showToast(m.title + " loaded");
+    }
+
+    /* Actions */
+    function saveNotes() { showToast("Notes saved ✓"); }
+    function clearData() { showToast("All saved data cleared ✨"); }
+  </script>
+</body>
+</html>

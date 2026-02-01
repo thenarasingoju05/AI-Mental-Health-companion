@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pastel Mental Health Chatbot</title>
+  <style>
+    :root{
+      --bg:#FFF7FB; /* very pale pink */
+      --card:#F6FCFF; /* pale blue */
+      --accent:#EDE7FF; /* lavender */
+      --soft:#FBEFF6; /* soft rose */
+      --muted:#6B6B72;
+      --glass: rgba(255,255,255,0.6);
+      font-family: Inter, Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      background: linear-gradient(180deg,var(--bg),#FAFEFF 60%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      color:var(--muted);
+    }
+
+    .app{
+      width:100%;
+      max-width:900px;
+      background: linear-gradient(180deg,var(--card), #FFFFFF);
+      border-radius:18px;
+      box-shadow:0 8px 30px rgba(22,23,30,0.08);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:0;
+    }
+
+    header{
+      grid-column:1/-1;
+      padding:18px 22px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      background: linear-gradient(90deg, rgba(237,231,255,0.6), rgba(255,239,245,0.6));
+      border-bottom:1px solid rgba(0,0,0,0.04);
+    }
+
+    header h1{
+      margin:0;font-size:18px;color:#3E3662;font-weight:600;
+    }
+    header p{margin:0;color:rgba(62,54,98,0.7);font-size:13px}
+
+    /* left: chat column */
+    .chat-col{
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      min-height:560px;
+    }
+
+    .messages{
+      background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+      border-radius:12px;
+      padding:14px;
+      height:100%;
+      overflow:auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .msg{max-width:78%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45}
+    .user{align-self:flex-end;background:linear-gradient(180deg,#E6F8FF,#DFF6FF);color:#0B3B4A;border-bottom-right-radius:4px}
+    .bot{align-self:flex-start;background:linear-gradient(180deg,#FFF5F9,#FBEFF6);color:#4A2640;border-bottom-left-radius:4px}
+
+    .controls{
+      display:flex;gap:10px;align-items:center;padding-top:8px
+    }
+    .input-wrap{flex:1;display:flex;gap:8px;align-items:center}
+    textarea{resize:none;height:52px;padding:12px;border-radius:10px;border:1px solid rgba(14,14,14,0.06);width:100%;font-size:14px}
+    button{background:linear-gradient(180deg,#DCD8FF,#EADFFC);border:none;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+
+    /* right: panel */
+    .panel{
+      padding:18px;background:linear-gradient(180deg,var(--accent),var(--soft));border-left:1px solid rgba(0,0,0,0.03);
+      display:flex;flex-direction:column;gap:12px;min-height:560px
+    }
+    .panel h3{margin:0;font-size:15px;color:#3E3662}
+    .pill-row{display:flex;gap:8px;flex-wrap:wrap}
+    .pill{background:rgba(255,255,255,0.4);padding:8px 10px;border-radius:999px;font-size:13px;cursor:pointer;border:1px solid rgba(0,0,0,0.03)}
+
+    .mood-scale{display:flex;gap:6px;align-items:center}
+    .mood-btn{width:46px;height:46px;border-radius:10px;border:none;font-weight:600;cursor:pointer}
+    .log{background:rgba(255,255,255,0.5);padding:10px;border-radius:10px;max-height:160px;overflow:auto}
+
+    .helper{font-size:13px;color:rgba(62,54,98,0.85)}
+    .small{font-size:12px;color:rgba(62,54,98,0.6)}
+
+    .exercise{padding:12px;background:linear-gradient(90deg,#FFF,#F4FFFA);border-radius:10px}
+    .ground{display:flex;flex-direction:column;gap:6px}
+
+    footer{grid-column:1/-1;padding:12px 22px;background:linear-gradient(90deg, rgba(255,255,255,0.5), rgba(255,255,255,0.5));border-top:1px solid rgba(0,0,0,0.03);display:flex;justify-content:space-between;align-items:center}
+    .brand{font-size:13px;color:rgba(62,54,98,0.7)}
+
+    /* responsiveness */
+    @media (max-width:880px){
+      .app{grid-template-columns:1fr;}
+      .panel{order:2}
+      .chat-col{order:1}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Supportive mental health chatbot app">
+    <header>
+      <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,#FFF,#F6FCFF);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 12px rgba(0,0,0,0.02)">💙</div>
+      <div>
+        <h1>Kindly — supportive chatbot</h1>
+        <p class="small">A gentle, non-judgmental bot that helps with mood, grounding, and suggestions. Not a replacement for professional care.</p>
+      </div>
+    </header>
+
+    <main class="chat-col">
+      <div class="messages" id="messages" aria-live="polite"></div>
+
+      <div class="controls">
+        <div class="input-wrap">
+          <textarea id="userInput" placeholder="How are you feeling? Type here..." aria-label="Type your message"></textarea>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="sendBtn">Send</button>
+          <button id="btnBreathe" title="Guided breathing">Breathe</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="panel" aria-label="Tools and mood panel">
+      <div>
+        <h3>Quick supports</h3>
+        <div class="pill-row">
+          <div class="pill" data-action="ground">Grounding</div>
+          <div class="pill" data-action="reframe">Reframe thought</div>
+          <div class="pill" data-action="breath">5-5 breathing</div>
+          <div class="pill" data-action="sleep">Sleep tips</div>
+          <div class="pill" data-action="talk">Talk to someone</div>
+        </div>
+      </div>
+
+      <div>
+        <h3>How are you right now?</h3>
+        <div class="mood-scale">
+          <button class="mood-btn" data-mood="1">😢</button>
+          <button class="mood-btn" data-mood="2">😕</button>
+          <button class="mood-btn" data-mood="3">😐</button>
+          <button class="mood-btn" data-mood="4">🙂</button>
+          <button class="mood-btn" data-mood="5">😁</button>
+        </div>
+        <div class="log small" id="moodLog" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <h3>Breathing exercise</h3>
+        <div class="exercise">
+          <div id="breatheBox" style="height:64px;display:flex;align-items:center;justify-content:center;font-weight:700">Ready to breathe</div>
+          <div class="small">Use the "Breathe" button to follow a 5-5 pattern (inhale 5s — exhale 5s).</div>
+        </div>
+      </div>
+
+      <div>
+        <h3>Safety & next steps</h3>
+        <div class="helper">If you feel you might be in immediate danger or thinking of harming yourself, please contact local emergency services or a trusted person right away.</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="emergency" style="background:#FFDCDC;padding:8px;border-radius:8px;border:none;cursor:pointer">Emergency help</button>
+          <button id="resources" style="background:#E8FFF7;padding:8px;border-radius:8px;border:none;cursor:pointer">Resources</button>
+        </div>
+      </div>
+
+    </aside>
+
+    <footer>
+      <div class="brand">Built with care — use alongside professional help.</div>
+      <div class="small">Your conversations are stored locally in your browser.</div>
+    </footer>
+  </div>
+
+  <script>
+    // --- Simple supportive chatbot logic (client-side only) ---
+    const messagesEl = document.getElementById('messages');
+    const input = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const breatheBtn = document.getElementById('btnBreathe');
+    const moodButtons = document.querySelectorAll('.mood-btn');
+    const moodLog = document.getElementById('moodLog');
+    const pillButtons = document.querySelectorAll('.pill');
+    const emergencyBtn = document.getElementById('emergency');
+    const resourcesBtn = document.getElementById('resources');
+
+    // load history from localStorage
+    const CONV_KEY = 'kindly_conv_v1';
+    const MOOD_KEY = 'kindly_mood_v1';
+
+    function safeLoad(key){try{return JSON.parse(localStorage.getItem(key))||[]}catch(e){return []}}
+    function safeSave(key,val){localStorage.setItem(key,JSON.stringify(val))}
+
+    let conv = safeLoad(CONV_KEY);
+    let moods = safeLoad(MOOD_KEY);
+
+    function renderMessages(){messagesEl.innerHTML='';
+      conv.forEach(m=>{
+        const d = document.createElement('div');
+        d.className = 'msg '+(m.role==='user'?'user':'bot');
+        d.textContent = m.text;
+        messagesEl.appendChild(d);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderMoodLog(){
+      if(!moods.length){moodLog.textContent='No mood logs yet — track how you feel each day.';return}
+      moodLog.innerHTML = moods.slice(-6).map(m=>`<div style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.6);margin-bottom:6px;font-size:13px">${new Date(m.t).toLocaleString()}: <strong>${m.value}</strong> — ${m.note||''}</div>`).join('')
+    }
+
+    // add initial greeting if empty
+    if(conv.length===0){
+      conv.push({role:'bot',text:"Hi — I'm Kindly. I'm here to listen. Tell me how you're feeling, and together we can try a few gentle steps."});
+      safeSave(CONV_KEY,conv);
+    }
+
+    renderMessages();renderMoodLog();
+
+    // --- Basic 'NLP' (keyword + pattern matching) ---
+    const dangerWords = ['kill myself','suicide','want to die','end my life','hurt myself','self harm','i will die'];
+    const sadWords = ['sad','depressed','depressing','down','unhappy','miserable','tear','tears'];
+    const anxiousWords = ['anxious','anxiety','panic','nervous','worried','overwhelmed','stressed'];
+    const happyWords = ['good','happy','great','well','fine','okay','ok'];
+
+    function containsAny(text,list){
+      const t = text.toLowerCase();
+      return list.some(w=>t.includes(w));
+    }
+
+    function botReplyTo(text){
+      // check for danger
+      if(containsAny(text,dangerWords)){
+        return {
+          text: "I hear you're in a very painful place. I'm not able to help in an emergency. Please contact local emergency services right now or a trusted person nearby. If you can, call your local crisis line or emergency number. Would you like steps for immediate safety planning?",
+          urgent:true
+        }
+      }
+
+      if(containsAny(text,sadWords)){
+        return {text: `I'm sorry you're feeling sad. Would you like a grounding exercise, a short breathing practice, or some steps to reframe a difficult thought?`}
+      }
+      if(containsAny(text,anxiousWords)){
+        return {text: `Anxiety can feel overwhelming — let's try a simple 5-5 breathing exercise or a grounding technique. Which would you prefer?`}
+      }
+      if(containsAny(text,happyWords)){
+        return {text: `That's lovely to hear 🙂 — would you like ideas to maintain this mood, or to track it?`}
+      }
+
+      // fallback supportive reply with open question prompting
+      const short = text.trim().split(/[.?!]\s*/)[0];
+      if(short.length<30){
+        return {text: `Tell me more about: "${short}" — I'm listening.`}
+      }
+      return {text: `Thanks for sharing that. What helped you most about what you just described, even if it was small?`}
+    }
+
+    function sendUser(text){
+      if(!text || !text.trim()) return;
+      conv.push({role:'user',text:text});
+      safeSave(CONV_KEY,conv);
+      renderMessages();
+
+      // bot thinking (simulate)
+      setTimeout(()=>{
+        const reply = botReplyTo(text);
+        conv.push({role:'bot',text:reply.text});
+        safeSave(CONV_KEY,conv);
+        renderMessages();
+
+        if(reply.urgent){
+          // show immediate safety suggestions
+          setTimeout(()=>{
+            conv.push({role:'bot',text:'If you are in immediate danger: please call your local emergency number now. If you are in the US, you can call 988; otherwise contact your country\'s emergency line.'});
+            safeSave(CONV_KEY,conv);renderMessages();
+          },700);
+        }
+      },600);
+    }
+
+    sendBtn.addEventListener('click',()=>{sendUser(input.value);input.value='';input.focus();});
+    input.addEventListener('keydown',e=>{if(e.key==='Enter' && !e.shiftKey){e.preventDefault();sendBtn.click();}});
+
+    // breathing exercise
+    breatheBtn.addEventListener('click',()=>startBreathing(5,5,4));
+    const breatheBox = document.getElementById('breatheBox');
+    let breathTimer=null;
+    function startBreathing(inhale,exhale,cycles){
+      let cycle=0; clearInterval(breathTimer);
+      breatheBox.textContent='Follow the count';
+      let phase='inhale';
+      let t=inhale;
+      breatheBox.textContent=`Inhale: ${t}`;
+      breathTimer = setInterval(()=>{
+        t--;
+        if(t>=0){breatheBox.textContent=(phase==='inhale'?`Inhale: ${t}`:`Exhale: ${t}`)}
+        if(t<=0){
+          if(phase==='inhale'){phase='exhale';t=exhale;} else {phase='inhale';t=inhale;cycle++;}
+        }
+        if(cycle>=cycles){clearInterval(breathTimer);breatheBox.textContent='Done — how do you feel?';}
+      },1000);
+    }
+
+    // mood logging
+    moodButtons.forEach(b=>b.addEventListener('click',()=>{
+      const val = b.dataset.mood;
+      const note = prompt('Optional: add a short note about how you feel right now (or leave blank):')||'';
+      const entry = {t:Date.now(),value:val,note:note};
+      moods.push(entry); safeSave(MOOD_KEY,moods); renderMoodLog();
+      conv.push({role:'bot',text:`Thanks — I've noted you're at mood ${val}. If you'd like, tell me what's one small step you could try right now.`}); safeSave(CONV_KEY,conv);renderMessages();
+    }));
+
+    // quick pills
+    pillButtons.forEach(p=>p.addEventListener('click',()=>{
+      const action = p.dataset.action;
+      if(action==='ground'){
+        conv.push({role:'bot',text:'Grounding: name 5 things you can see, 4 you can touch, 3 you can hear, 2 you can smell, 1 you can taste. Try it slowly.'});
+      } else if(action==='reframe'){
+        conv.push({role:'bot',text:'Reframing: what evidence supports this thought? What evidence opposes it? Is there a kinder way to view the situation?'})
+      } else if(action==='breath'){
+        conv.push({role:'bot',text:'Let\'s breathe together — press the "Breathe" button for a 5-5 pattern.'})
+      } else if(action==='sleep'){
+        conv.push({role:'bot',text:'Sleep tip: dim screens 1h before bed, keep a regular schedule, and try 1-2 short breathing cycles before sleep.'})
+      } else if(action==='talk'){
+        conv.push({role:'bot',text:'If possible, reach out to someone you trust and say: "I\'m having a tough time and could use someone to listen."'});
+      }
+      safeSave(CONV_KEY,conv);renderMessages();
+    }))
+
+    // emergency & resources
+    emergencyBtn.addEventListener('click',()=>{
+      conv.push({role:'bot',text:'If you are in immediate danger, please call your local emergency services now. If you are able, contact a trusted person and let them know. Would you like guidance on making a safety plan?'});
+      safeSave(CONV_KEY,conv);renderMessages();
+    });
+
+    resourcesBtn.addEventListener('click',()=>{
+      conv.push({role:'bot',text:'Resources: local mental health professionals, crisis hotlines, and trusted friends/family are all important. For international crisis lines, search online for "suicide hotline" along with your country name — if you want, I can help locate options.'});
+      safeSave(CONV_KEY,conv);renderMessages();
+    });
+
+    // small UX: allow clearing conversation
+    function addSystemNote(){
+      const note = document.createElement('div');note.className='small';note.style.opacity=0.9;note.textContent='Tip: Your data stays on this device only. Use the browser dev tools or "Clear Data" to remove local storage.';
+      messagesEl.parentElement.insertBefore(note,messagesEl.nextSibling);
+    }
+    addSystemNote();
+
+  </script>
+</body>
+</html>
