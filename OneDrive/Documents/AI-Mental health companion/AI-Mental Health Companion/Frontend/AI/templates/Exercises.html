@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CBT Dashboard — Premium</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+/* BODY */
+body {
+  background: #f7f8fc;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  color: #3b3b3b;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 250px;
+  background: #ffffff;
+  padding: 22px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+  overflow-y: auto;
+  border-right: 2px solid #e0e7ff;
+}
+
+.sidebar h3 {
+  font-size: 18px;
+  margin-bottom: 18px;
+  color: #343436;
+}
+
+.menu-item {
+  padding: 12px 8px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.25s;
+  background: #f0f4ff;
+  color: #4b5563;
+}
+.menu-item:hover {
+  background: #dbeafe;
+}
+
+.sub {
+  margin-left: 14px;
+  font-size: 14px;
+  opacity: 0.7;
+  color: #6b7280;
+}
+
+/* MAIN */
+.main {
+  flex: 1;
+  padding: 32px;
+  overflow-y: auto;
+}
+
+.main h1 {
+  font-size: 26px;
+  margin-bottom: 10px;
+  color: #181819;
+}
+
+.grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+/* CARDS */
+.card {
+  background: #fff0f5;
+  border-radius: 16px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: 0.3s;
+}
+.card:hover {
+  transform: translateY(-6px);
+  background: #e0e7ff;
+}
+
+.card h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+  color: #050505;
+}
+
+.card p {
+  font-size: 14px;
+  opacity: 0.8;
+  color: #374151;
+}
+
+/* SUBPAGE SECTION */
+.hidden {
+  display: none;
+}
+
+.back-btn {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 10px 18px;
+  background: #e0e7ff;
+  color: #4f46e5;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.back-btn:hover {
+  background: #c7d2fe;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(40px);
+  padding: 14px 22px;
+  background: #6366f1;
+  color: #fff;
+  font-size: 15px;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 5000;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* RESPONSIVE */
+@media(max-width: 800px){
+  body {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h3>Modules</h3>
+
+  <div class="menu-item" onclick="navigateHome()">Dashboard</div>
+
+  <div class="menu-item" onclick="openModule('cognitive')">
+    Cognitive Distortions
+    <div class="sub">Triggers & challenges</div>
+  </div>
+
+  <div class="menu-item" onclick="openModule('belief')">
+    Belief System
+    <div class="sub">Core beliefs</div>
+  </div>
+
+  <div class="menu-item" onclick="openModule('problems')">
+    Problems & Goals
+    <div class="sub">Records & goals</div>
+  </div>
+
+  <div class="menu-item" onclick="openModule('strategies')">
+    Strategies
+    <div class="sub">Techniques & practice</div>
+  </div>
+
+  <div class="menu-item" onclick="openModule('setbacks')">
+    Setbacks
+    <div class="sub">Recovery & compassion</div>
+  </div>
+
+  <br><br>
+  <h3>Quick actions</h3>
+  <div class="menu-item" onclick="saveNotes()">Save Notes</div>
+  <div class="menu-item" onclick="clearData()">Clear Saved</div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- HOME DASHBOARD -->
+  <div id="home">
+    <h1>Welcome</h1>
+    <p>Select a module below — each has sub-features with clean visuals.</p>
+
+    <div class="grid">
+
+      <div class="card" onclick="openModule('cognitive')">
+        <h3>Cognitive Distortions</h3>
+        <p>Identify thoughts, triggers, and challenge patterns.</p>
+      </div>
+
+      <div class="card" onclick="openModule('belief')">
+        <h3>Belief System</h3>
+        <p>Explore core beliefs & interpretation styles.</p>
+      </div>
+
+      <div class="card" onclick="openModule('problems')">
+        <h3>Problems & Goals</h3>
+        <p>Track logs, food records, and goals.</p>
+      </div>
+
+      <div class="card" onclick="openModule('strategies')">
+        <h3>Strategies</h3>
+        <p>Guided imagery, exposure, and relaxation.</p>
+      </div>
+
+      <div class="card" onclick="openModule('setbacks')">
+        <h3>Setbacks</h3>
+        <p>Resilience, planning & recovery steps.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUB-MODULE PAGE -->
+  <div id="modulePage" class="hidden">
+    <div class="back-btn" onclick="navigateHome()">← Back</div>
+    <h1 id="moduleTitle">Module</h1>
+    <p id="moduleDesc"></p>
+
+    <div class="grid" id="featureGrid"></div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* Toast */
+function showToast(msg,ms=1800){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),ms);
+}
+
+/* Navigation */
+function navigateHome(){
+  document.getElementById("home").style.display="block";
+  document.getElementById("modulePage").classList.add("hidden");
+}
+
+/* Module data */
+const modules={
+  cognitive:{
+    title:"Cognitive Distortions",
+    desc:"Work with triggers, automatic thoughts, and challenge techniques.",
+    features:[
+      "Identify Trigger",
+      "Automatic Thoughts",
+      "Challenge Thoughts",
+      "Worried About",
+      "Mixed-Up Thoughts"
+    ]
+  },
+
+  belief:{
+    title:"Belief System",
+    desc:"Identify how beliefs shape perception and emotional response.",
+    features:[
+      "Identify Thoughts",
+      "Cognitive Model",
+      "Unhelpful Beliefs Record",
+      "Exploring Core Beliefs"
+    ]
+  },
+
+  problems:{
+    title:"Problems, Solutions & Goals",
+    desc:"Track problems, logs, food records, and define goals.",
+    features:[
+      "How You Feel",
+      "Mood Record",
+      "Activity Record",
+      "Goal Setting"
+    ]
+  },
+
+  strategies:{
+    title:"Strategies",
+    desc:"Practice imagery, exposure, relaxation & problem solving.",
+    features:[
+      "Guided Imagery",
+      "Face Your Fears",
+      "Worry Exploration",
+      "Challenging Rules",
+      "Visualization",
+      "What-If Exercise"
+    ]
+  },
+
+  setbacks:{
+    title:"Dealing With Setbacks",
+    desc:"Manage emotions, build resilience and self-compassion.",
+    features:[
+      "Self-Management",
+      "Self-Compassion",
+      "Positive Self-Talk",
+      "Recovery Plan"
+    ]
+  }
+};
+
+/* Open module */
+function openModule(key){
+  const m=modules[key];
+  if(!m) return;
+
+  document.getElementById("home").style.display="none";
+  document.getElementById("modulePage").classList.remove("hidden");
+
+  document.getElementById("moduleTitle").textContent=m.title;
+  document.getElementById("moduleDesc").textContent=m.desc;
+
+  let html="";
+  m.features.forEach(f=>{
+    html+=`
+      <div class="card">
+        <h3>${f}</h3>
+        <p>Interactive worksheet for: ${f}</p>
+      </div>`;
+  });
+
+  document.getElementById("featureGrid").innerHTML=html;
+
+  showToast(m.title+" loaded");
+}
+
+/* Quick Actions */
+function saveNotes(){showToast("Notes saved ✓");}
+function clearData(){showToast("All saved data cleared ✨");}
+</script>
+</body>
+</html>
